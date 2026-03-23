@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Lead Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+
+<body>
+    <div id="loading-overlay" class="hidden">
+        <div class="spinner"></div>
+    </div>
+
+    <main class="container">
+        <header class="hero">
+            <h1>AI Lead Generator</h1>
+            <p>Get a curated list of business contacts around any Indian product keyword.</p>
+        </header>
+
+        <form id="lead-form" class="search-form" method="post" novalidate>
+            <label for="keyword-input">Product keyword</label>
+            <input id="keyword-input" name="keyword" type="text" placeholder="e.g. TDS Meter"
+                value="{{ keyword }}" autocomplete="off" />
+            <button type="submit" class="btn primary">Generate leads</button>
+            {% if error %}
+            <p class="form-error">{{ error }}</p>
+            {% endif %}
+        </form>
+
+        {% if leads %}
+        <section class="results">
+            <div class="results-header">
+                <h2>Results for &ldquo;{{ keyword }}&rdquo;</h2>
+                <a href="{{ url_for('download') }}" class="btn secondary">Download CSV</a>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>Location</th>
+                            <th>Website</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for lead in leads %}
+                        <tr>
+                            <td>{{ lead.company_name }}</td>
+                            <td>{{ lead.phone }}</td>
+                            <td>{{ lead.email }}</td>
+                            <td>{{ lead.location }}</td>
+                            <td>
+                                {% if lead.website %}
+                                <a href="{{ lead.website }}" target="_blank" rel="noreferrer">{{ lead.website }}</a>
+                                {% else %}
+                                &mdash;
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% elif keyword and not error %}
+        <p class="empty-state">No leads available for &ldquo;{{ keyword }}&rdquo; yet.</p>
+        {% endif %}
+    </main>
+
+    <script>
+        const form = document.getElementById("lead-form");
+        const input = document.getElementById("keyword-input");
+        const loading = document.getElementById("loading-overlay");
+
+        form.addEventListener("submit", (event) => {
+            if (!input.value.trim()) {
+                event.preventDefault();
+                input.focus();
+                return;
+            }
+            loading.classList.remove("hidden");
+        });
+    </script>
+</body>
+
+</html>
